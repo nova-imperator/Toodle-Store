@@ -92,13 +92,14 @@ export interface DayRow {
 /** Day-by-day numbers (IST days), newest first. */
 export async function getDaily(days: number): Promise<DayRow[]> {
   const from = istMidnight(days - 1);
+  // MySQL (GoDaddy): times are stored in UTC, so +330 minutes gives the India (IST) calendar day.
   const [views, orders] = await Promise.all([
     db.$queryRaw<{ day: string; visitors: bigint }[]>(Prisma.sql`
-      SELECT to_char((created_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') AS day, COUNT(DISTINCT visitor_id) AS visitors
-      FROM page_views WHERE created_at >= ${from} GROUP BY 1`),
-    db.$queryRaw<{ day: string; orders: bigint; sales: bigint | null }[]>(Prisma.sql`
-      SELECT to_char((created_at AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Kolkata', 'YYYY-MM-DD') AS day, COUNT(*) AS orders, SUM(total) AS sales
-      FROM orders WHERE created_at >= ${from} AND status::text IN ('placed','packed','shipped','delivered') GROUP BY 1`),
+      SELECT DATE_FORMAT(DATE_ADD(created_at, INTERVAL 330 MINUTE), '%Y-%m-%d') AS day, COUNT(DISTINCT visitor_id) AS visitors
+      FROM page_views WHERE created_at >= ${from} GROUP BY day`),
+    db.$queryRaw<{ day: string; orders: bigint; sales: unknown }[]>(Prisma.sql`
+      SELECT DATE_FORMAT(DATE_ADD(created_at, INTERVAL 330 MINUTE), '%Y-%m-%d') AS day, COUNT(*) AS orders, SUM(total) AS sales
+      FROM orders WHERE created_at >= ${from} AND status IN ('placed','packed','shipped','delivered') GROUP BY day`),
   ]);
   const rows: DayRow[] = [];
   for (let i = 0; i < days; i++) {

@@ -1,16 +1,18 @@
 services:
   db:
-    image: postgres:16-alpine
-    container_name: toodle_store_db
+    # Same engine as the live database (MySQL on GoDaddy).
+    image: mysql:8.0
+    container_name: toodle_store_mysql
     restart: unless-stopped
     environment:
-      POSTGRES_USER: toodle
-      POSTGRES_PASSWORD: toodle_local
-      POSTGRES_DB: toodle_store
+      MYSQL_ROOT_PASSWORD: toodle_root
+      MYSQL_USER: toodle
+      MYSQL_PASSWORD: toodle_local
+      MYSQL_DATABASE: toodle_store
     ports:
-      - "5433:5432"
+      - "3307:3306"
     volumes:
-      - toodle_store_pg:/var/lib/postgresql/data
+      - toodle_store_mysql:/var/lib/mysql
 
 volumes:
-  toodle_store_pg:
+  toodle_store_mysql:

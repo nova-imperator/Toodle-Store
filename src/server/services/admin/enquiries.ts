@@ -10,11 +10,11 @@ function where({ status, q }: { status?: EnquiryStatus; q?: string }): Prisma.B2
     ...(q
       ? {
           OR: [
-            { fullName: { contains: q, mode: "insensitive" } },
-            { businessName: { contains: q, mode: "insensitive" } },
-            { city: { contains: q, mode: "insensitive" } },
+            { fullName: { contains: q } },
+            { businessName: { contains: q } },
+            { city: { contains: q } },
             { phone: { contains: q } },
-            { email: { contains: q, mode: "insensitive" } },
+            { email: { contains: q } },
           ],
         }
       : {}),

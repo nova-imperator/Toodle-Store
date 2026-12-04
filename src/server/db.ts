@@ -1,28 +1,18 @@
 import "server-only";
 import { PrismaClient } from "@prisma/client";
 
-// Vercel Storage integrations may name the connection string POSTGRES_URL or add a prefix
-// (e.g. STORAGE_DATABASE_URL). Same lookup as scripts/build.mjs.
-const isPg = (v?: string) => !!v && /^postgres(ql)?:\/\//.test(v);
-const findEnv = (pattern: RegExp) => Object.keys(process.env).find((k) => pattern.test(k) && isPg(process.env[k]));
+// The store's database is MySQL on the owner's GoDaddy hosting (since 4 Dec 2026). The connection string is
+// TOODLE_DATABASE_URL (set by hand in Vercel), else any *DATABASE_URL holding a mysql:// address. Old
+// Postgres variables left over from Vercel integrations are ignored. Same lookup as scripts/build.mjs.
+const isMysql = (v?: string) => !!v && /^mysql:\/\//.test(v);
+const key = ["TOODLE_DATABASE_URL", "DATABASE_URL", ...Object.keys(process.env).filter((k) => /DATABASE_URL$/.test(k))].find((k) => isMysql(process.env[k]));
+if (key) process.env.DATABASE_URL = process.env[key];
+process.env.DATABASE_URL_UNPOOLED = process.env.DATABASE_URL;
 
-// STORE_DATABASE_URL wins when set (owner moving to a free Neon database, Dec 2026): connect Neon in Vercel
-// with the custom prefix "STORE" and the old database stays reachable for the data copy.
-if (isPg(process.env.STORE_DATABASE_URL)) {
-  process.env.DATABASE_URL = process.env.STORE_DATABASE_URL;
-  process.env.DATABASE_URL_UNPOOLED = process.env.STORE_DATABASE_URL_UNPOOLED || process.env.STORE_DATABASE_URL;
-}
-
-if (!isPg(process.env.DATABASE_URL)) {
-  const key = isPg(process.env.POSTGRES_URL) ? "POSTGRES_URL" : findEnv(/(^|_)(DATABASE_URL|POSTGRES_URL)$/);
-  if (key) process.env.DATABASE_URL = process.env[key];
-}
-process.env.DATABASE_URL_UNPOOLED ||= process.env[findEnv(/(^|_)(DATABASE_URL_UNPOOLED|POSTGRES_URL_NON_POOLING)$/) ?? ""] || process.env.DATABASE_URL;
-
-// Serverless Postgres may need a few seconds to wake; keep few connections per function instance.
-if (process.env.DATABASE_URL && !/[?&]connect_timeout=/.test(process.env.DATABASE_URL)) {
+// Shared hosting allows few connections at once: keep each function instance to 2 and wait up to 20 s.
+if (process.env.DATABASE_URL && !/[?&]connection_limit=/.test(process.env.DATABASE_URL)) {
   const sep = process.env.DATABASE_URL.includes("?") ? "&" : "?";
-  process.env.DATABASE_URL += `${sep}connect_timeout=30${process.env.VERCEL ? "&connection_limit=3" : ""}`;
+  process.env.DATABASE_URL += `${sep}connect_timeout=20&pool_timeout=20${process.env.VERCEL ? "&connection_limit=2" : "&connection_limit=5"}`;
 }
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };

@@ -22,3 +22,7 @@ Payments/
 
 # Database move: both connection strings (never commit)
 .env.migrate
+neon
+godaddy-db
+.env.migrate
+godaddy

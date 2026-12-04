@@ -179,7 +179,7 @@ export async function getOrderForUser(orderNumber: string, userId: string) {
  */
 export async function trackOrder(orderNumber: string, email: string) {
   const order = await db.order.findFirst({
-    where: { orderNumber: orderNumber.trim().toUpperCase(), email: { equals: email.trim(), mode: "insensitive" } },
+    where: { orderNumber: orderNumber.trim().toUpperCase(), email: { equals: email.trim() } },
     include: { items: { select: { id: true, name: true, qty: true, image: true, unitPrice: true } }, shipment: true },
   });
   if (!order) return null;

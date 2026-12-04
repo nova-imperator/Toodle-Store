@@ -3,7 +3,7 @@
 Read this first in every new session. Keep it current.
 
 ## How to run locally
-1. Start **Docker Desktop**, then `docker compose up -d` (PostgreSQL 16 on port **5433**). If pages error with `PrismaClientInitializationError`, Docker is not running.
+1. Start **Docker Desktop**, then `docker compose up -d` (MySQL 8 on port **3307**, same engine as live). If pages error with `PrismaClientInitializationError`, Docker is not running.
 2. `npm install`
 3. `.env` exists locally (git-ignored). On a new machine copy `.env.example` and fill `SESSION_SECRET`, `OTP_PEPPER`, `SEED_ADMIN_PASSWORD`.
 4. `npx prisma migrate dev` then `npm run db:seed`
@@ -23,7 +23,7 @@ Dev conveniences:
 | Decision | Why |
 |----------|-----|
 | One Next.js 15 app (App Router), no separate API service | Plan only requires SSR + API; `src/server/services` keeps a later split possible |
-| PostgreSQL via Docker on 5433 | Plan allows MySQL/PostgreSQL; 5433 avoids clashing with a local Postgres |
+| MySQL (live: GoDaddy shared hosting; local: Docker on 3307) | Was PostgreSQL until 4 Dec 2026; owner wants no paid plans and already pays for GoDaddy |
 | CSS Modules + tokens, no Tailwind | Product-specific design system (Design.md) |
 | Fonts self-hosted in `src/assets/fonts` (Baloo 2, Nunito, OFL) | Google Fonts download failed during dev; local is faster and offline-safe |
 | Guest wishlist in cookie `ts_wish`; guest cart in DB keyed by cookie `ts_cart` | Wishlist table needs a user; both merge on login |
@@ -85,12 +85,14 @@ Dev conveniences:
 ## Free delivery threshold (24 Nov 2026)
 - Free delivery now on item total (after coupon) of **₹999 or more** (`FREE_SHIPPING_FROM` in `src/config/shipping.ts`); ₹100 below that. All "₹2,000" copy updated.
 
-## Database outage → free Neon (4 Dec 2026)
-- Live site 500s: every DB query failed (pages without DB fine). Likely Prisma Postgres free-plan limit or disconnect (not confirmed: needs Vercel logs). Owner refuses paid plans and GoDaddy MySQL is unsuitable → move to **Neon free**.
-- `STORE_DATABASE_URL` (+ `_UNPOOLED`) overrides DATABASE_URL at runtime (`src/server/db.ts`) and in `scripts/build.mjs`: connect Neon in Vercel with custom prefix `STORE` so the old DB stays reachable for the copy.
-- `scripts/copy-database.ts`: reads OLD_DATABASE_URL / NEW_DATABASE_URL from git-ignored `.env.migrate`, runs migrate deploy on NEW, copies all models in FK order (Prisma, version-independent), compares counts. Tested locally.
+## Database outage → GoDaddy MySQL (4 Dec 2026)
+- Live site 500s: Prisma Postgres (Vercel integration, free) stopped accepting connections (likely plan limit). Owner refuses paid plans and rejected Neon ("same will happen"). GoDaddy cPanel has no Node.js and no PostgreSQL, but has MySQL + Remote MySQL → **website stays on Vercel, database is MySQL on GoDaddy**.
+- GoDaddy: database `toodle`, user `store` (ALL PRIVILEGES), Remote MySQL allows host `%`, server 118.139.182.33:3306. Password only in git-ignored file `godaddy`; full URL in git-ignored `godaddy-db`.
+- Vercel env **`TOODLE_DATABASE_URL`** (set by hand) wins; otherwise any `*DATABASE_URL` starting with `mysql://`. Postgres variables left by old integrations are ignored (`src/server/db.ts`, `scripts/build.mjs`). Runtime adds connect_timeout=20, pool_timeout=20, connection_limit=2 on Vercel (shared hosting allows few connections).
+- Schema converted: provider mysql, long text → `@db.Text` / `@db.VarChar(500)`, `highlights` and enquiry `categories` are Json (read with `asStringList` from `src/lib/json.ts`), media bytes `@db.LongBlob`. No `mode: "insensitive"` (MySQL compares case-insensitively). Analytics daily SQL uses `DATE_ADD(created_at, INTERVAL 330 MINUTE)` for IST days.
+- Migrations reset: old Postgres migrations deleted; single `20261204120000_mysql_init`. GoDaddy DB migrated + seeded (11 categories, 5 age groups, 8 imported products) on 4 Dec 2026; admin is created on the next Vercel build from SEED_ADMIN_*.
+- **Data loss:** orders, customers, enquiries, uploaded product photos/edits from before 4 Dec are still in the locked Prisma Postgres DB. Recovery would need a Postgres reader (the old copy-database script was removed; the Prisma client is now MySQL-only). Owner should rotate that DB's password (it was pasted in chat).
 - Load cuts: visit counter dedupes same page per 30 min per tab and skips webdriver; admin badges poll every 5 min only when visible; home data cached 5 min (`unstable_cache`, tag `catalogue`, cleared by product saves/toggles).
-
 ## Owner requests (28 Nov 2026)
 - SKU optional: empty → generated `TS-XXXXXX` (kept on re-save). Admin badges no longer show Deal / Available for B2B (saving leaves those DB flags unchanged); home 'Deals of the week' row hidden because Deal can't be managed.
 - Uploaded photos are centred on a white 1600×1600 square; gallery, cards and admin thumbnails use object-fit: contain (no crop/zoom).
@@ -166,7 +168,7 @@ Dev conveniences:
 
 ## Deployment
 - GitHub: nova-imperator/Toodle-Store (public; plan PDF and `My Sample Images/` are git-ignored). Push with `gh auth switch --user nova-imperator`, then switch back to RRS-repositories.
-- Vercel: https://toodle-store.vercel.app (Prisma Postgres). `scripts/build.mjs` finds the DB URL, waits for the DB, migrates, seeds an empty DB (structure only) + syncs banners/admin/coupon, removes sample products, syncs imported products, builds.
+- Vercel hosts the site (www.toodlestore.in; toodle-store.vercel.app redirects there). Database: GoDaddy MySQL via `TOODLE_DATABASE_URL`. `scripts/build.mjs` finds the DB URL, waits for the DB, migrates, seeds an empty DB (structure only) + syncs banners/admin/coupon, removes sample products, syncs imported products, builds.
 
 ## Not done yet / next steps
 - **TODO (owner, 14 Nov 2026): send B2B enquiry form submissions to a Google Sheet** — "we do later". Needs a Google account/Sheet from the owner (Apps Script web app or Sheets API service account).

@@ -66,10 +66,10 @@ function buildWhere(f: ListingFilters): Prisma.ProductWhereInput {
     for (const w of words) {
       and.push({
         OR: [
-          { name: { contains: w, mode: "insensitive" } },
-          { description: { contains: w, mode: "insensitive" } },
-          { brand: { name: { contains: w, mode: "insensitive" } } },
-          { categories: { some: { category: { name: { contains: w, mode: "insensitive" } } } } },
+          { name: { contains: w } },
+          { description: { contains: w } },
+          { brand: { name: { contains: w } } },
+          { categories: { some: { category: { name: { contains: w } } } } },
         ],
       });
     }

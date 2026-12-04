@@ -24,6 +24,7 @@ async function main() {
     name: "Live Payment Test",
     slug: "live-payment-test",
     description: "Temporary product for testing live payments. Not for sale.",
+    highlights: [],
     mrp: 200,
     salePrice: 200,
     stockQty: 20,

@@ -10,7 +10,7 @@ export const ADMIN_PAGE = 30;
 export async function listOrders({ status, q, page = 1 }: { status?: OrderStatus; q?: string; page?: number }) {
   const where: Prisma.OrderWhereInput = {
     ...(status ? { status } : { status: { not: "pending_payment" } }),
-    ...(q ? { OR: [{ orderNumber: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }, { phone: { contains: q } }] } : {}),
+    ...(q ? { OR: [{ orderNumber: { contains: q } }, { email: { contains: q } }, { phone: { contains: q } }] } : {}),
   };
   const [rows, total] = await Promise.all([
     db.order.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * ADMIN_PAGE, take: ADMIN_PAGE, include: { _count: { select: { items: true } } } }),

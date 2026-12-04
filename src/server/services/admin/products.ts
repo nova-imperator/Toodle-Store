@@ -24,7 +24,7 @@ export async function setProductVisible(id: string, visible: boolean) {
 
 export async function listProducts({ q, page = 1, featured = false }: { q?: string; page?: number; featured?: boolean }) {
   const where: Prisma.ProductWhereInput = {
-    ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { sku: { contains: q, mode: "insensitive" } }] } : {}),
+    ...(q ? { OR: [{ name: { contains: q } }, { sku: { contains: q } }] } : {}),
     ...(featured ? { isFeatured: true } : {}),
   };
   const [rows, total] = await Promise.all([

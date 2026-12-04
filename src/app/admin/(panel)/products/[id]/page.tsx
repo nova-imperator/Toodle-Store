@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { requireAdmin } from "@/server/auth/admin";
 import { getProductForEdit, getTaxonomy } from "@/server/services/admin/products";
 import { ProductForm, type ProductFormValues } from "@/components/admin/ProductForm";
+import { asStringList } from "@/lib/json";
 import styles from "../../../admin.module.css";
 
 export const metadata = { title: "Edit product" };
@@ -26,7 +27,7 @@ export default async function ProductEditPage({ params, searchParams }: { params
         slug: product.slug,
         sku: product.sku,
         description: product.description,
-        highlights: product.highlights.join("\n"),
+        highlights: asStringList(product.highlights).join("\n"),
         images: product.images.map((i) => i.url).join("\n"),
         material: product.material ?? "",
         dimensions: product.dimensions ?? "",

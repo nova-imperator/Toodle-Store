@@ -3,7 +3,7 @@ import { db } from "@/server/db";
 import { ADMIN_PAGE } from "./orders";
 
 export async function listCustomers({ q, page = 1 }: { q?: string; page?: number }) {
-  const where = q ? { OR: [{ email: { contains: q, mode: "insensitive" as const } }, { name: { contains: q, mode: "insensitive" as const } }, { phone: { contains: q } }] } : {};
+  const where = q ? { OR: [{ email: { contains: q } }, { name: { contains: q } }, { phone: { contains: q } }] } : {};
   const [rows, total] = await Promise.all([
     db.user.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * ADMIN_PAGE, take: ADMIN_PAGE, include: { _count: { select: { orders: true } } } }),
     db.user.count({ where }),

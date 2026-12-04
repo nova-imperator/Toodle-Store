@@ -15,6 +15,7 @@ import { productLd } from "@/lib/structuredData";
 import { SITE } from "@/config/site";
 import { COD_FEE, FREE_SHIPPING_FROM, FREE_SHIPPING_LABEL, SHIPPING_FEE, isTestSku } from "@/config/shipping";
 import { formatPaise } from "@/lib/money";
+import { asStringList } from "@/lib/json";
 import { EXCHANGE_POLICY } from "@/config/policy";
 import styles from "./page.module.css";
 
@@ -104,9 +105,9 @@ export default async function ProductPage({ params }: Props) {
           <p className={inStock ? (product.stockQty <= 5 ? styles.low : styles.stock) : styles.out}>
             {inStock ? (product.stockQty <= 5 ? `Hurry, only ${product.stockQty} left` : "In stock, ready to ship") : "Sold out for now"}
           </p>
-          {product.highlights.length > 0 && (
+          {asStringList(product.highlights).length > 0 && (
             <ul className={styles.highlights}>
-              {product.highlights.map((h) => (
+              {asStringList(product.highlights).map((h) => (
                 <li key={h}>{h}</li>
               ))}
             </ul>
