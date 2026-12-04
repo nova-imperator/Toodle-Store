@@ -19,3 +19,6 @@ Payments/
 /*.jpeg
 /*.jpg
 /*.png
+
+# Database move: both connection strings (never commit)
+.env.migrate

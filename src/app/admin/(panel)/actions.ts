@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { EnquiryStatus, OrderStatus } from "@prisma/client";
@@ -97,6 +97,7 @@ export async function saveProductAction(productId: string | null, _prev: ActionS
     return { error: message(e) };
   }
   revalidatePath("/", "layout");
+  revalidateTag("catalogue");
   if (!productId) redirect(`/admin/products/${id}?saved=1`);
   return { error: null, ok: "Product saved." };
 }
@@ -109,6 +110,7 @@ export async function toggleProductAction(productId: string, flag: string, value
   if (flag === "visible") await setProductVisible(productId, value);
   else await setProductFlag(productId, flagSchema.parse(flag), value);
   revalidatePath("/", "layout");
+  revalidateTag("catalogue");
 }
 
 // ─── B2B enquiries ───────────────────────────────────

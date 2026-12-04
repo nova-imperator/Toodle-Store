@@ -10,7 +10,8 @@ const isPg = (v) => /^postgres(ql)?:\/\//.test(v ?? "");
 
 // Vercel integrations name the connection string differently (and may add a custom prefix).
 const candidates = Object.keys(process.env).filter((k) => /(^|_)(DATABASE_URL|POSTGRES_URL)$/.test(k) && isPg(process.env[k]));
-const source = ["DATABASE_URL", "POSTGRES_URL", ...candidates].find((k) => isPg(process.env[k]));
+// STORE_DATABASE_URL (Neon connected with prefix "STORE") takes priority over the old database.
+const source = ["STORE_DATABASE_URL", "DATABASE_URL", "POSTGRES_URL", ...candidates].find((k) => isPg(process.env[k]));
 
 if (!source) {
   // Names only, never values, so the log shows what the integration provided.
@@ -28,7 +29,10 @@ if (source !== "DATABASE_URL") console.log(`Using ${source} as DATABASE_URL`);
 // Serverless Postgres (Prisma Postgres, Neon) can take longer than Prisma's 5 s default to wake up.
 const withTimeout = (url) => (/[?&]connect_timeout=/.test(url) ? url : `${url}${url.includes("?") ? "&" : "?"}connect_timeout=30`);
 process.env.DATABASE_URL = withTimeout(process.env[source]);
-const unpooled = Object.keys(process.env).find((k) => /(^|_)(DATABASE_URL_UNPOOLED|POSTGRES_URL_NON_POOLING)$/.test(k) && isPg(process.env[k]));
+const unpooled =
+  source === "STORE_DATABASE_URL"
+    ? ["STORE_DATABASE_URL_UNPOOLED", "STORE_POSTGRES_URL_NON_POOLING"].find((k) => isPg(process.env[k]))
+    : Object.keys(process.env).find((k) => /(^|_)(DATABASE_URL_UNPOOLED|POSTGRES_URL_NON_POOLING)$/.test(k) && isPg(process.env[k]));
 process.env.DATABASE_URL_UNPOOLED = withTimeout(unpooled ? process.env[unpooled] : process.env.DATABASE_URL);
 
 function run(cmd, { attempts = 1 } = {}) {

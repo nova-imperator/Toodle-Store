@@ -85,6 +85,12 @@ Dev conveniences:
 ## Free delivery threshold (24 Nov 2026)
 - Free delivery now on item total (after coupon) of **₹999 or more** (`FREE_SHIPPING_FROM` in `src/config/shipping.ts`); ₹100 below that. All "₹2,000" copy updated.
 
+## Database outage → free Neon (4 Dec 2026)
+- Live site 500s: every DB query failed (pages without DB fine). Likely Prisma Postgres free-plan limit or disconnect (not confirmed: needs Vercel logs). Owner refuses paid plans and GoDaddy MySQL is unsuitable → move to **Neon free**.
+- `STORE_DATABASE_URL` (+ `_UNPOOLED`) overrides DATABASE_URL at runtime (`src/server/db.ts`) and in `scripts/build.mjs`: connect Neon in Vercel with custom prefix `STORE` so the old DB stays reachable for the copy.
+- `scripts/copy-database.ts`: reads OLD_DATABASE_URL / NEW_DATABASE_URL from git-ignored `.env.migrate`, runs migrate deploy on NEW, copies all models in FK order (Prisma, version-independent), compares counts. Tested locally.
+- Load cuts: visit counter dedupes same page per 30 min per tab and skips webdriver; admin badges poll every 5 min only when visible; home data cached 5 min (`unstable_cache`, tag `catalogue`, cleared by product saves/toggles).
+
 ## Owner requests (28 Nov 2026)
 - SKU optional: empty → generated `TS-XXXXXX` (kept on re-save). Admin badges no longer show Deal / Available for B2B (saving leaves those DB flags unchanged); home 'Deals of the week' row hidden because Deal can't be managed.
 - Uploaded photos are centred on a white 1600×1600 square; gallery, cards and admin thumbnails use object-fit: contain (no crop/zoom).

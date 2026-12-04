@@ -1,5 +1,6 @@
 import "server-only";
 import type { Prisma } from "@prisma/client";
+import { unstable_cache } from "next/cache";
 import { db } from "@/server/db";
 import { AGE_GROUPS, type BrickColor } from "@/config/catalogue";
 import { TEST_SKU_PREFIX } from "@/config/shipping";
@@ -148,7 +149,7 @@ async function cards(where: Prisma.ProductWhereInput, take = 12, orderBy: Prisma
   return rows.map(toCard);
 }
 
-export async function getHomeData() {
+async function loadHomeData() {
   const [banners, categories, ageGroups, brands, featured, bestSellers, newArrivals, deals] = await Promise.all([
     db.banner.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }),
     db.category.findMany({ where: { parentId: null }, orderBy: { sortOrder: "asc" } }),
@@ -161,6 +162,9 @@ export async function getHomeData() {
   ]);
   return { banners, categories, ageGroups, brands, featured, bestSellers, newArrivals, deals };
 }
+
+/** Home page lists, reused for 5 minutes to save database queries (free plan). Admin product changes clear it (tag "catalogue"). */
+export const getHomeData = unstable_cache(loadHomeData, ["home-data-v1"], { revalidate: 300, tags: ["catalogue"] });
 
 export async function getProductBySlug(slug: string) {
   const product = await db.product.findFirst({

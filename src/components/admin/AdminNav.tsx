@@ -7,7 +7,8 @@ import styles from "@/app/admin/admin.module.css";
 
 type Counts = Record<string, number>;
 
-const POLL_MS = 60_000;
+// Every 5 minutes, and only while the admin tab is on screen (keeps database use low on the free plan).
+const POLL_MS = 5 * 60_000;
 
 /**
  * Sidebar with "new since you last looked" badges for orders, enquiries and customers.
@@ -22,6 +23,7 @@ export function AdminNav({ links, initialCounts }: { links: { href: string; labe
   useEffect(() => {
     let stop = false;
     const refresh = async () => {
+      if (document.visibilityState !== "visible") return;
       try {
         const res = await fetch("/api/admin/badges", { cache: "no-store" });
         if (res.ok && !stop) setCounts(await res.json());

@@ -6,6 +6,13 @@ import { PrismaClient } from "@prisma/client";
 const isPg = (v?: string) => !!v && /^postgres(ql)?:\/\//.test(v);
 const findEnv = (pattern: RegExp) => Object.keys(process.env).find((k) => pattern.test(k) && isPg(process.env[k]));
 
+// STORE_DATABASE_URL wins when set (owner moving to a free Neon database, Dec 2026): connect Neon in Vercel
+// with the custom prefix "STORE" and the old database stays reachable for the data copy.
+if (isPg(process.env.STORE_DATABASE_URL)) {
+  process.env.DATABASE_URL = process.env.STORE_DATABASE_URL;
+  process.env.DATABASE_URL_UNPOOLED = process.env.STORE_DATABASE_URL_UNPOOLED || process.env.STORE_DATABASE_URL;
+}
+
 if (!isPg(process.env.DATABASE_URL)) {
   const key = isPg(process.env.POSTGRES_URL) ? "POSTGRES_URL" : findEnv(/(^|_)(DATABASE_URL|POSTGRES_URL)$/);
   if (key) process.env.DATABASE_URL = process.env[key];
