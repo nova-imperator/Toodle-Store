@@ -19,6 +19,7 @@ const MODULES: { module: AdminModule; href: string; label: string; badge?: Badge
   { module: "products", href: "/admin/products", label: "Products" },
   { module: "customers", href: "/admin/customers", label: "Customers", badge: "customers" },
   { module: "coupons", href: "/admin/coupons", label: "Coupons" },
+  { module: "content", href: "/admin/festivals", label: "Festival themes" },
   { module: "content", href: "/admin/redirects", label: "Redirects (SEO)" },
   { module: "settings", href: "/admin/settings", label: "Settings" },
 ];

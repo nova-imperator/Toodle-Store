@@ -12,6 +12,8 @@ import { PRODUCT_FLAGS, saveProduct, setProductFlag, setProductVisible, type Pro
 import { updateEnquiry } from "@/server/services/admin/enquiries";
 import { createCoupon, setCouponActive } from "@/server/services/admin/coupons";
 import { addRedirect, deleteRedirect } from "@/server/services/redirects";
+import { FESTIVAL_TAG, setFestival } from "@/server/services/festival";
+import { isFestivalKey } from "@/config/festivals";
 import { productFormSchema } from "@/lib/validation/adminProduct";
 
 export interface ActionState {
@@ -146,6 +148,17 @@ export async function updateEnquiryAction(id: string, _prev: ActionState, form: 
   await updateEnquiry(id, { status: parsed.data.status as EnquiryStatus, assignedTo: parsed.data.assignedTo || null, notes: parsed.data.notes?.trim() || null });
   revalidatePath("/admin/enquiries");
   return { error: null, ok: "Enquiry updated." };
+}
+
+// ─── Festival themes ─────────────────────────────────
+
+/** Null switches all decorations off. */
+export async function setFestivalAction(festival: string | null) {
+  await requireAdmin("content");
+  if (festival !== null && !isFestivalKey(festival)) return;
+  await setFestival(festival);
+  revalidateTag(FESTIVAL_TAG);
+  revalidatePath("/", "layout");
 }
 
 // ─── Coupons ─────────────────────────────────────────

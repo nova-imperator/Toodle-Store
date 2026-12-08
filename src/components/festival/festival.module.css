@@ -1,0 +1,146 @@
+/* Festival looks (Admin → Festival themes). Colours and shapes come from src/config/festivals.ts. */
+
+.garland {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  overflow: hidden;
+}
+
+.halfWrap {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.half { display: flex; }
+/* Both halves start next to the greeting and run out to the screen edge. */
+.half[data-side="left"] { flex-direction: row-reverse; }
+
+.segment { flex: none; overflow: visible; }
+
+.greeting {
+  flex: none;
+  padding-inline: 12px;
+  font-family: var(--font-display);
+  font-size: clamp(1.05rem, 0.95rem + 0.6vw, 1.4rem);
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.sway { animation: sway 4s ease-in-out infinite alternate; }
+.glow { animation: glow 2.4s ease-in-out infinite alternate; }
+
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: 30; /* over the page, under the header, cart bar and drawers */
+  overflow: hidden;
+  pointer-events: none;
+  container-type: size;
+}
+
+.particle {
+  position: absolute;
+  top: 0;
+  opacity: 0;
+  pointer-events: none;
+  animation: fall 12s linear both;
+}
+
+.particle svg { display: block; }
+
+.particle[data-kind="balloon"] { animation-name: rise; }
+
+.particle[data-kind="powder"] {
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color), transparent 68%);
+  animation-name: puff;
+}
+
+/* Fewer on phones. */
+@media (max-width: 699px) {
+  .layer .particle:nth-child(n + 11) { display: none; }
+}
+
+@keyframes sway {
+  from { transform: rotate(-5deg); }
+  to { transform: rotate(5deg); }
+}
+
+@keyframes glow {
+  from { opacity: 1; }
+  to { opacity: 0.55; }
+}
+
+/* 100cqh = height of the box the decorations are in (whole screen, or the admin preview). */
+@keyframes fall {
+  0% { opacity: 0; transform: translate3d(0, -30px, 0) rotate(0); }
+  8%, 80% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate3d(var(--drift), 100cqh, 0) rotate(var(--turn)); }
+}
+
+@keyframes rise {
+  0% { opacity: 0; transform: translate3d(0, 100cqh, 0) rotate(calc(var(--turn) * -1)); }
+  8%, 80% { opacity: 0.85; }
+  100% { opacity: 0; transform: translate3d(var(--drift), -60px, 0) rotate(var(--turn)); }
+}
+
+@keyframes puff {
+  0% { opacity: 0; transform: translate3d(0, 5cqh, 0) scale(0.4); }
+  35% { opacity: 0.32; }
+  100% { opacity: 0; transform: translate3d(var(--drift), 80cqh, 0) scale(1.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer, .preview .particle { display: none; }
+}
+
+/* Admin page */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 16px;
+}
+
+.card {
+  overflow: hidden;
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: var(--card);
+}
+
+.card[data-on="true"] { border-color: var(--brick-green); }
+
+.preview {
+  position: relative;
+  height: 130px;
+  overflow: hidden;
+  background: var(--paper);
+  container-type: size;
+}
+
+.previewStrip { height: 14px; }
+
+.previewPlain {
+  display: grid;
+  place-items: center;
+  height: calc(100% - 14px);
+  color: var(--ink-soft);
+  font-weight: 700;
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-top: 2px solid var(--line);
+}
+
+.cardFoot h2 { font-size: 1.1rem; }
+.cardFoot p { color: var(--ink-soft); font-size: 0.85rem; }
+.cardFoot button { flex: none; }

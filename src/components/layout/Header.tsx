@@ -11,10 +11,11 @@ import { HeaderActions } from "./HeaderActions";
 import { MobileMenu } from "./MobileMenu";
 import styles from "./Header.module.css";
 
-export function Header({ userName, userAvatar = null }: { userName: string | null; userAvatar?: string | null }) {
+/** `stripColor`: dark festival colour for the top strip (Admin → Festival themes); yellow otherwise. */
+export function Header({ userName, userAvatar = null, stripColor }: { userName: string | null; userAvatar?: string | null; stripColor?: string }) {
   return (
     <header className={styles.header}>
-      <div className={styles.strip}>
+      <div className={styles.strip} data-festive={stripColor ? "" : undefined} style={stripColor ? { background: stripColor } : undefined}>
         <div className={`container ${styles.stripInner}`}>
           {/* "We deliver only within India" removed from the strip (owner, 14 Nov 2026); it still shows on the home page and checkout. */}
           <span>{FREE_SHIPPING_LABEL}</span>

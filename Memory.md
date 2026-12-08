@@ -85,6 +85,11 @@ Dev conveniences:
 ## Free delivery threshold (24 Nov 2026)
 - Free delivery now on item total (after coupon) of **₹999 or more** (`FREE_SHIPPING_FROM` in `src/config/shipping.ts`); ₹100 below that. All "₹2,000" copy updated.
 
+## Festival themes (8 Dec 2026)
+- Admin → **Festival themes** (`/admin/festivals`, module `content`, admin role only): one switch per festival, one on at a time, "None" = normal look. Stored in `site_settings` (key `festival`); the shop reads it through `getActiveFestival()` (cached, tag `festival`, cleared by the switch; a DB error just means no decorations).
+- All looks live in `src/config/festivals.ts` (colours, greeting, garland motifs, particles). Add an entry there to add a festival. Drawing: `src/components/festival/` (SVG + CSS only, no library).
+- Shop only, not `/b2b`. Kept calm on purpose (owner disliked heavy motion): drifting pieces make two passes per page, none on cart/checkout/login/account/order pages, fewer on phones, off for reduced motion.
+
 ## Database outage → GoDaddy MySQL (4 Dec 2026)
 - Live site 500s: Prisma Postgres (Vercel integration, free) stopped accepting connections (likely plan limit). Owner refuses paid plans and rejected Neon ("same will happen"). GoDaddy cPanel has no Node.js and no PostgreSQL, but has MySQL + Remote MySQL → **website stays on Vercel, database is MySQL on GoDaddy**.
 - GoDaddy: database `toodle`, user `store` (ALL PRIVILEGES), Remote MySQL allows host `%`, server 118.139.182.33:3306. Password only in git-ignored file `godaddy`; full URL in git-ignored `godaddy-db`.

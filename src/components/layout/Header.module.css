@@ -21,6 +21,8 @@
 }
 
 .stripInner a { color: var(--brick-red-deep); text-decoration: none; font-weight: 800; }
+.strip[data-festive] { color: #fff; }
+.strip[data-festive] a { color: #ffe08a; }
 .stripInner .desk { display: none; }
 
 @media (min-width: 900px) {
