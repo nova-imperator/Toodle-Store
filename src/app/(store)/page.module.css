@@ -12,7 +12,30 @@
   margin-top: 20px;
 }
 
-/* Full-width tinted band for the deals carousel. */
+/* Full-width playful band (categories): sky tint with doodles and wavy edges in the page colour. */
+.play {
+  position: relative;
+  padding-block: 56px 64px;
+  background: #e3f0ff url("/images/deco/doodles.svg") 0 0 / 300px;
+}
+
+.playEdge {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 30px;
+  color: var(--paper);
+}
+
+.playEdge:first-child { top: -1px; }
+.playEdge:last-child { bottom: -1px; }
+
+/* Full-width tinted band'@
+
+# Gift finder art
+Edit-Text "src/components/home/GiftFinder.tsx" 'import Link from "next/link";' @'
+import Image from "next/image";
+import Link from "next/link"; for the deals carousel. */
 .band {
   padding-block: 32px;
   background: var(--orange-tint);

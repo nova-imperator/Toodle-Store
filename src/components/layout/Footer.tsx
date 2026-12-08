@@ -10,6 +10,7 @@ import styles from "./Footer.module.css";
 export function Footer({ plain = false }: { plain?: boolean }) {
   return (
     <footer className={styles.footer}>
+      {!plain && <div className={styles.parade} aria-hidden="true" />}
       {!plain && <div className={styles.studs} aria-hidden="true" />}
       <div className={`container ${styles.grid}`}>
         <div className={styles.brand}>

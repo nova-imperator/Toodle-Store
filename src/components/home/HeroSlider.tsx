@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { Wave } from "@/components/ui/Wave";
 import styles from "./HeroSlider.module.css";
 
 export interface Slide {
@@ -79,6 +80,13 @@ export function HeroSlider({ slides }: { slides: Slide[] }) {
           </div>
         </div>
       ))}
+
+      <div className={styles.sky} aria-hidden="true">
+        <span className={styles.cloud} />
+        <span className={styles.cloud} />
+        <span className={styles.cloud} />
+      </div>
+      <Wave className={styles.wave} />
 
       {count > 1 && (
         <div className={`container ${styles.controls}`}>

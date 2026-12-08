@@ -9,6 +9,8 @@ import { BrandStrip } from "@/components/home/BrandStrip";
 import { GiftFinder } from "@/components/home/GiftFinder";
 import { B2BStrip } from "@/components/home/B2BStrip";
 import { TrustBar } from "@/components/home/TrustBar";
+import { BudgetTiles } from "@/components/home/BudgetTiles";
+import { Wave } from "@/components/ui/Wave";
 import { IndiaOnlyNote } from "@/components/layout/IndiaOnlyNote";
 import { Reviews } from "@/components/home/Reviews";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -46,9 +48,13 @@ export default async function HomePage() {
         </section>
       )}
 
-      <section className={`container ${styles.section}`} aria-labelledby="cat-h">
-        <SectionHeading id="cat-h" title="Shop by category" subtitle="Eleven aisles of fun, all in one place." />
-        <CategoryTiles categories={home.categories} />
+      <section className={`${styles.play} ${styles.section}`} aria-labelledby="cat-h">
+        <Wave className={styles.playEdge} flip />
+        <div className="container">
+          <SectionHeading id="cat-h" title="Shop by category" subtitle="Eleven aisles of fun, all in one place." />
+          <CategoryTiles categories={home.categories} />
+        </div>
+        <Wave className={styles.playEdge} />
       </section>
 
       <section className={`container ${styles.section}`} aria-labelledby="age-h">
@@ -73,6 +79,11 @@ export default async function HomePage() {
         </section>
       )}
       */}
+
+      <section className={`container ${styles.section}`} aria-labelledby="budget-h">
+        <SectionHeading id="budget-h" title="Shop by budget" subtitle="Lovely toys at every price." />
+        <BudgetTiles />
+      </section>
 
       <section className={`container ${styles.section}`} aria-labelledby="gift-h">
         <SectionHeading id="gift-h" title="Gift finder" subtitle="Two taps to the perfect birthday present." />

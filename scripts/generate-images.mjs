@@ -4,13 +4,15 @@ import { mkdir } from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
 import { CATEGORIES, AGE_GROUPS } from "../src/config/catalogue.ts";
-import { HERO_ART, AGE_ART, funGamesTile } from "./images/compose.mjs";
+import { HERO_ART, AGE_ART, DECO_ART, funGamesTile } from "./images/compose.mjs";
 import { processLogo, processWideLogo, processMascot, processBanner, processCategoryTile, writeIcons } from "./images/brand.mjs";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const SOURCE = path.join(ROOT, "My Sample Images");
 const OUT = path.join(ROOT, "public", "images");
-const dirs = ["brand", "categories", "hero", "ages"].map((d) => path.join(OUT, d));
+const dirs = ["brand", "categories", "hero", "ages", "deco"].map((d) => path.join(OUT, d));
+// `npm run images -- deco` redraws only the home page decorations.
+const only = process.argv[2];
 
 const render = (svgText, file, opts = {}) =>
   sharp(Buffer.from(svgText), { density: opts.density ?? 96 })
@@ -48,6 +50,15 @@ async function heroAndAges() {
 }
 
 await Promise.all([...dirs, path.join(ROOT, "src", "app")].map((d) => mkdir(d, { recursive: true })));
-await brand();
-await categories();
-await heroAndAges();
+async function deco() {
+  for (const [name, build] of Object.entries(DECO_ART)) {
+    const width = name === "toy-parade" ? 2400 : name === "gift-finder" ? 500 : 400;
+    await render(build(), path.join(dirs[4], `${name}.webp`), { width, density: 144 });
+  }
+  console.log("✓ home decorations");
+}
+
+if (!only || only === "brand") await brand();
+if (!only || only === "categories") await categories();
+if (!only || only === "hero") await heroAndAges();
+if (!only || only === "deco") await deco();

@@ -1,8 +1,25 @@
 .invite {
-  padding: 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 16px 20px 0;
+  overflow: hidden;
   border-radius: var(--radius-xl);
   background: var(--yellow-tint);
   border: 2px solid var(--brick-yellow);
+}
+
+.invite > div { padding-bottom: 16px; }
+
+.mascot {
+  flex: none;
+  width: 80px;
+  height: auto;
+  align-self: flex-end;
+}
+
+@media (min-width: 900px) {
+  .mascot { width: 110px; }
 }
 
 .inviteTitle {

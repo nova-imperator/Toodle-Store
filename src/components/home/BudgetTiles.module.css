@@ -1,0 +1,61 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+@media (min-width: 900px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  height: 100%;
+  padding: 14px 0 0;
+  overflow: hidden;
+  border: 3px solid var(--accent);
+  border-radius: var(--radius-lg);
+  background: var(--accent-tint) url("/images/deco/doodles.svg") 0 0 / 180px;
+  box-shadow: 0 5px 0 var(--accent-deep);
+  color: var(--ink);
+  text-decoration: none;
+  transition: transform 0.15s ease;
+}
+
+.tile:hover { transform: translateY(-3px); }
+.tile:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--accent-deep); }
+
+/* Notched ribbon, like the "Starting @" label on the shop banner. */
+.ribbon {
+  padding: 4px 22px 4px 14px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.05rem, 0.9rem + 0.7vw, 1.45rem);
+  line-height: 1.2;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%);
+}
+
+.note {
+  padding-inline: 14px;
+  color: var(--ink-soft);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.art {
+  width: 100%;
+  height: auto;
+  margin-top: auto;
+  transition: transform 0.25s var(--ease-pop);
+}
+
+.tile:hover .art { transform: translateY(-4px) rotate(-2deg); }

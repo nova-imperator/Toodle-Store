@@ -4,7 +4,22 @@
   color: #e6e9f2;
 }
 
-/* A row of brick studs along the top edge, like the top of a toy brick. */
+/* Toys standing along the top of the footer (public/images/deco/toy-parade.webp, repeats sideways). */
+.parade {
+  height: 110px;
+  margin-bottom: -6px;
+  background: url("/images/deco/toy-parade.webp") 0 100% / auto 100% repeat-x var(--paper);
+}
+
+@media (min-width: 900px) {
+  .parade { height: 150px; }
+}
+
+/* A row of brick studs'@
+Edit-Text "src/components/layout/Footer.module.css" @'
+.footer {
+  margin-top: 64px;
+  background: var(--ink); along the top edge, like the top of a toy brick. */
 .studs {
   height: 18px;
   background:

@@ -85,6 +85,11 @@ Dev conveniences:
 ## Free delivery threshold (24 Nov 2026)
 - Free delivery now on item total (after coupon) of **₹999 or more** (`FREE_SHIPPING_FROM` in `src/config/shipping.ts`); ₹100 below that. All "₹2,000" copy updated.
 
+## More graphics on the shop (8 Dec 2026)
+- Owner: "B2C is not that attractive, add more graphics". Added (same flat brick-toy style): hero clouds + wavy bottom edge (`Wave` in `src/components/ui/Wave.tsx`), categories on a sky band with doodle pattern (`public/images/deco/doodles.svg`), new **Shop by budget** tiles (`BudgetTiles`, links `/shop?max=` / `?min=1000`), gift finder artwork, mascot in the reviews box, toy parade above the footer on every shop page.
+- Art is generated: `npm run images -- deco` → `public/images/deco/*.webp` (`DECO_ART` in `scripts/images/compose.mjs`).
+- Phones < 420px: Bulk button shows icon only (label kept for screen readers); < 360px Track order icon hidden (it's in the menu). Fixed the button covering the logo.
+
 ## Festival themes (8 Dec 2026)
 - Admin → **Festival themes** (`/admin/festivals`, module `content`, admin role only): one switch per festival, one on at a time, "None" = normal look. Stored in `site_settings` (key `festival`); the shop reads it through `getActiveFestival()` (cached, tag `festival`, cleared by the switch; a DB error just means no decorations).
 - All looks live in `src/config/festivals.ts` (colours, greeting, garland motifs, particles). Add an entry there to add a festival. Drawing: `src/components/festival/` (SVG + CSS only, no library).

@@ -16,11 +16,11 @@ export function HeaderActions({ userName, userAvatar = null }: { userName: strin
     <div className={styles.actions}>
       <Link href="/b2b" className={styles.b2b}>
         <Icon name="box" size={18} />
-        <span>
+        <span className={styles.b2bLabel}>
           Bulk <span className={styles.wide}>/ B2B</span>
         </span>
       </Link>
-      <Link href="/track-order" className={styles.track} aria-label="Track my order">
+      <Link href="/track-order" className={`${styles.track} ${styles.hideXs}`} aria-label="Track my order">
         <Icon name="truck" size={22} />
         <span className={styles.trackText}>Track order</span>
       </Link>

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { SITE } from "@/config/site";
 import { Stars } from "@/components/ui/Stars";
@@ -17,6 +18,8 @@ export function Reviews({ reviews }: { reviews: ReviewItem[] }) {
   if (reviews.length === 0) {
     return (
       <div className={styles.invite}>
+        <Image src="/images/brand/mascot-delivery.webp" alt="" width={376} height={520} className={styles.mascot} />
+        <div>
         <p className={styles.inviteTitle}>Got a Toodle toy at home?</p>
         <p>
           Share your child&apos;s favourite moment and tag{" "}
@@ -25,6 +28,7 @@ export function Reviews({ reviews }: { reviews: ReviewItem[] }) {
           </a>
           . After delivery you can also leave a review on the product page.
         </p>
+        </div>
       </div>
     );
   }

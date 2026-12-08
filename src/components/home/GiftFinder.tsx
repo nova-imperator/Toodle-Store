@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AGE_GROUPS, BUDGETS } from "@/config/catalogue";
@@ -32,6 +33,7 @@ export function GiftFinder() {
 
   return (
     <div className={styles.box}>
+      <Image src="/images/deco/gift-finder.webp" alt="" width={500} height={420} className={styles.art} sizes="220px" />
       <div className={styles.steps}>
         <fieldset className={styles.step}>
           <legend>
