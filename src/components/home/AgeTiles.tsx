@@ -10,7 +10,7 @@ export function AgeTiles() {
         <li key={a.slug}>
           <Link href={`/age/${a.slug}`} className={styles.tile} data-color={a.color}>
             <span className={styles.num}>{a.short}</span>
-            <span className={styles.unit}>{a.maxAgeMonths === 24 ? "months" : "years"}</span>
+            <span className={styles.unit}>years</span>
             <Image src={`/images/ages/${a.slug}.webp`} alt="" width={400} height={400} className={styles.art} sizes="140px" />
           </Link>
         </li>
