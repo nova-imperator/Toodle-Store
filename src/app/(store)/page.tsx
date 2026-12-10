@@ -48,6 +48,20 @@ export default async function HomePage() {
         </section>
       )}
 
+      <section className={`${styles.play} ${styles.section}`} aria-labelledby="cat-h">
+        <Wave className={styles.playEdge} flip />
+        <div className="container">
+          <SectionHeading id="cat-h" title="Shop by category" subtitle="Eleven aisles of fun, all in one place." />
+          <CategoryTiles categories={home.categories} />
+        </div>
+        <Wave className={styles.playEdge} />
+      </section>
+
+      <section className={`container ${styles.section}`} aria-labelledby="age-h">
+        <SectionHeading id="age-h" title="Shop by age" subtitle="The right toy for every stage." />
+        <AgeTiles />
+      </section>
+
       {home.bestSellers.length > 0 && (
         <section className={`container ${styles.section}`} aria-labelledby="best-h">
           <SectionHeading id="best-h" title="Best sellers" action={{ label: "See all", href: "/shop?flag=best" }} />
@@ -82,21 +96,6 @@ export default async function HomePage() {
           <ProductCarousel products={home.newArrivals} label="New arrivals" />
         </section>
       )}
-
-      {/* Category and age tiles sit below New arrivals so products come first (owner, 9 Dec 2026). */}
-      <section className={`${styles.play} ${styles.section}`} aria-labelledby="cat-h">
-        <Wave className={styles.playEdge} flip />
-        <div className="container">
-          <SectionHeading id="cat-h" title="Shop by category" subtitle="Eleven aisles of fun, all in one place." />
-          <CategoryTiles categories={home.categories} />
-        </div>
-        <Wave className={styles.playEdge} />
-      </section>
-
-      <section className={`container ${styles.section}`} aria-labelledby="age-h">
-        <SectionHeading id="age-h" title="Shop by age" subtitle="The right toy for every stage." />
-        <AgeTiles />
-      </section>
 
       {home.brands.length > 0 && (
         <section className={`container ${styles.section}`} aria-labelledby="brand-h">
